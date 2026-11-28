@@ -72,10 +72,23 @@
 		<None Include="$(ModTargetsFile)" Link="Properties\Mod.targets" />
 	</ItemGroup>
 
+  <!-- Release builds stage only distributable files. Publish uses this same directory. -->
+  <Target Name="ConfigureReleaseDeployment" AfterTargets="BuildGetFullPaths" Condition="'$(Configuration)'=='Release'">
+    <PropertyGroup>
+      <DeployDir>$(MSBuildProjectDirectory)\..\artifacts\ParadoxMods\content</DeployDir>
+    </PropertyGroup>
+  </Target>
+
   <Target Name="DeployWIP" AfterTargets="AfterBuild" Condition="'$(NeedBuild)'">
-    <ItemGroup><UIAssets Include="$(ProjectDir)UI\*" /><PrototypeDeployFiles Include="$(OutDir)\**\*.*" /></ItemGroup>
+    <ItemGroup>
+      <UIAssets Include="$(ProjectDir)UI\*" />
+      <PrototypeDeployFiles Include="$(OutDir)\**\*.*" Condition="'$(Configuration)'!='Release'" />
+      <PrototypeDeployFiles Include="$(OutDir)\**\*.*" Exclude="$(OutDir)\**\*.pdb" Condition="'$(Configuration)'=='Release'" />
+    </ItemGroup>
+    <RemoveDir Directories="$(DeployDir)" Condition="'$(Configuration)'=='Release'" />
     <MakeDir Directories="$(DeployDir)" />
     <Copy SourceFiles="@(UIAssets)" DestinationFolder="$(DeployDir)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\LICENSE" DestinationFolder="$(DeployDir)" Condition="'$(Configuration)'=='Release'" />
     <Copy SourceFiles="@(PrototypeDeployFiles)" DestinationFiles="@(PrototypeDeployFiles->'$(DeployDir)\%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 </Project>

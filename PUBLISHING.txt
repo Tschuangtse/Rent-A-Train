@@ -1,0 +1,63 @@
+RENT A TRAIN - PARADOX MODS RELEASE GUIDE
+
+Prepared version: 0.2.5 (early public release)
+Tested game version: Cities: Skylines II 1.6.4f1
+
+FILES TO REVIEW
+- Rent-A-Train/Properties/PublishConfiguration.xml: listing text, version, links and images.
+- Rent-A-Train/Properties/Thumbnail.png: 512 x 512 listing thumbnail.
+- Rent-A-Train/Properties/Thumbnail.svg: editable thumbnail source.
+- Rent-A-Train/Properties/Screenshots/: six original screenshots supplied by the author.
+  They show custom rental limits and prices, not the defaults.
+
+BUILD WITHOUT UPLOADING
+From the repository root:
+  dotnet build Rent-A-Train.sln -c Release
+
+Release builds produce a fresh upload content directory:
+  artifacts/ParadoxMods/content/
+Only this directory is submitted as mod content. Debug symbols are excluded;
+listing images, source, tests, logs and account data are not runtime content.
+Release builds do not replace the installed local test mod. Debug builds retain
+local deployment for testing. The generated artifacts directory is ignored by Git.
+
+VALIDATION
+Run the existing regression checks before a release (PowerShell 7 and Node.js):
+  pwsh -NoProfile -File tests/Test-Accounting.ps1
+  pwsh -NoProfile -File tests/Test-RoadConnections.ps1
+  pwsh -NoProfile -File tests/Test-Maintenance.ps1
+  node tests/Test-UI.mjs
+
+Code checks do not replace an in-game smoke test of the Release build. Test it
+in a separate playset/save backup, with only one installed copy of the mod.
+Verify bus/train rentals, saving/loading, monthly billing, budget UI, settings
+changes and zero-rental cleanup. Long-running maintenance behaviour and all
+possible mod combinations are not covered by the automated checks.
+
+FIRST PUBLICATION - THIS UPLOADS THE MOD
+1. Review the listing text and all seven images. Keep ModId empty for the first
+   publication. Keep version 0.2.5 consistent with the project version.
+2. Ensure the Cities: Skylines II modding toolchain is installed/configured and
+   your Paradox publisher account is configured locally. Never commit account
+   files, passwords, tokens or publish-profile user files.
+3. In Visual Studio, right-click the Rent-A-Train project, choose Publish and
+   select the existing PublishNewMod profile. Publishing invokes the Paradox
+   Mod Publisher and uploads the release content, description and images.
+   Command-line equivalent, from the repository root:
+   dotnet publish Rent-A-Train/Rent-A-Train.csproj -c Release -p:PublishProfile=PublishNewMod
+4. After successful publication, save the assigned Mod ID in the ModId field
+   of PublishConfiguration.xml. Record the public mod page URL.
+5. Verify the live listing and subscribe/test in a separate playset. Disable the
+   local test copy first to prevent loading the same mod twice.
+
+LATER RELEASES
+Keep the same ModId. Update the project version, ModVersion and ChangeLog,
+then use PublishNewVersion. Use UpdatePublishedConfiguration only for listing
+changes without a new content version. Do not create a second listing for an
+update. Recheck GameVersion after testing against a new game patch.
+
+WHAT HAS NOT BEEN DONE BY RELEASE PREPARATION
+No upload, public listing, Git commit or Git push is performed automatically.
+The included description discloses human design/playtesting and Codex coding,
+explains save backups and cleanup before removal, and avoids promising instant
+maintenance replacement or compatibility with every city and other mod.

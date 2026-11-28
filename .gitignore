@@ -1,7 +1,46 @@
+# Visual Studio: local IDE and user settings
 .vs/
+*.user
+*.suo
+*.rsuser
+*.userosscache
+*.sln.docstates
+*.pubxml.user
+
+# Build output, modding-tool caches and test results
 **/bin/
 **/obj/
-*.user
-build-*.log
-
 **/Library/
+**/Temp/
+**/.cache/
+node_modules/
+TestResults/
+/artifacts/
+/dist/
+
+# Logs, process markers and diagnostic dumps
+*.log
+*.pid
+*.pdb
+*.dmp
+*.stackdump
+
+# Local environment files; sanitized examples may be committed
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Private keys, signing material and local credentials
+*.key
+*.pem
+*.pfx
+*.p12
+secrets.json
+*.secrets.json
+*.credentials.json
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+desktop.ini
